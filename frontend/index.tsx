@@ -174,10 +174,22 @@ interface BackendProxyResult {
   error?: string;
 }
 
-const fetchBackendRaw = callable<[{ path: string }], string>('fetch_backend');
-const getSteamIdRaw = callable<[], string>('get_steam_id');
-const relayLogRaw = callable<[{ msg: string }], string>('relay_log');
-const getPairSecretRaw = callable<[], string>('get_pair_secret');
+// Millennium 3.x : sans nom de plugin explicite, callable() doit deviner le
+// plugin appelant depuis la pile d'appel, ce qui échoue dans SharedJSContext
+// (les appels n'atteignent jamais le backend Lua → pas de SteamID → pas de
+// bouton NEWS, sans aucune erreur visible). Le runtime accepte la forme
+// callable(pluginName, route) — c'est celle qu'utilisent les plugins à jour
+// (ex. Extendium) — mais les types du SDK ne la déclarent pas encore.
+const PLUGIN_NAME = 'game-news'; // = "name" dans plugin.json
+const pluginCallable = callable as unknown as <Params extends unknown[], Return>(
+  pluginName: string,
+  route: string,
+) => (...params: Params) => Promise<Return>;
+
+const fetchBackendRaw = pluginCallable<[{ path: string }], string>(PLUGIN_NAME, 'fetch_backend');
+const getSteamIdRaw = pluginCallable<[], string>(PLUGIN_NAME, 'get_steam_id');
+const relayLogRaw = pluginCallable<[{ msg: string }], string>(PLUGIN_NAME, 'relay_log');
+const getPairSecretRaw = pluginCallable<[], string>(PLUGIN_NAME, 'get_pair_secret');
 
 // Per-install pairing secret (privacy). The Lua backend generates/persists it and
 // adds it as the X-GN-Secret header on every fetch_backend call (so the plugin's
