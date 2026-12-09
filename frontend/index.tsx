@@ -403,7 +403,7 @@ function GameNewsPanel() {
         label="Backend connectivity"
         description={
           backend.status === 'loading'
-            ? 'Pinging gamenews.up.railway.app via Lua proxy …'
+            ? 'Pinging gamenews.duckdns.org via Lua proxy …'
             : backend.status === 'error'
               ? `Unreachable — ${backend.error}`
               : `latest=${backend.data.latestVersion ?? '?'}  min=${backend.data.minSupportedVersion ?? '?'}`
@@ -467,7 +467,7 @@ const PluginIcon = IconsModule?.Settings ? <IconsModule.Settings /> : <></>;
 
 const NEWS_BUTTON_ID = 'game-news-nav-button';
 const MAIN_WINDOW_NAME = 'SP Desktop_uid0';
-const FEED_ORIGIN = 'https://gamenews.up.railway.app';
+const FEED_ORIGIN = 'https://gamenews.duckdns.org';
 const FEED_URL_BASE = FEED_ORIGIN + '/feed/';
 // Internal SteamUI route owned by the plugin. The feed renders here, full-page,
 // as a route in Steam's own React router — NOT in MainWindowBrowserManager's
@@ -624,7 +624,7 @@ function openFeed(steamId: string): void {
 // NATIVE web browser via the router, exactly like clicking a link in the client
 // — it lands in the matching native tab (Communauté for community URLs) instead
 // of loading inside our feed iframe ("Steam in Steam"). Unlike the feed itself
-// (an external railway.app page that hangs the history callback), these are
+// (an external backend page that hangs the history callback), these are
 // genuine Steam web pages, so native navigation behaves normally. Called when
 // the feed iframe postMessages a click up to us. Falls back to an external open.
 function openArticleNative(url: string): void {

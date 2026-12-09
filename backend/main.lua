@@ -26,7 +26,7 @@ logger:info(
     .. " utils=" .. tostring(utils_ok)
 )
 
-local BACKEND_BASE_URL = "https://gamenews.up.railway.app/api"
+local BACKEND_BASE_URL = "https://gamenews.duckdns.org/api"
 local DEFAULT_TIMEOUT_SECONDS = 5
 
 -- ── JSON helpers (manual, no cjson dependency) ─────────────────────────────
