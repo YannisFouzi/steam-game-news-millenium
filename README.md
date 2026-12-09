@@ -71,8 +71,8 @@ test.
 
 The plugin sends your public SteamID to the Game News backend to fetch your
 feed and manage follows. See the privacy policy:
-**https://gamenews.up.railway.app/privacy** (and the
-[terms](https://gamenews.up.railway.app/terms)).
+**https://gamenews.duckdns.org/privacy** (and the
+[terms](https://gamenews.duckdns.org/terms)).
 
 ## License
 

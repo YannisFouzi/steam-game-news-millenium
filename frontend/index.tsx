@@ -174,10 +174,22 @@ interface BackendProxyResult {
   error?: string;
 }
 
-const fetchBackendRaw = callable<[{ path: string }], string>('fetch_backend');
-const getSteamIdRaw = callable<[], string>('get_steam_id');
-const relayLogRaw = callable<[{ msg: string }], string>('relay_log');
-const getPairSecretRaw = callable<[], string>('get_pair_secret');
+// Millennium 3.x : sans nom de plugin explicite, callable() doit deviner le
+// plugin appelant depuis la pile d'appel, ce qui échoue dans SharedJSContext
+// (les appels n'atteignent jamais le backend Lua → pas de SteamID → pas de
+// bouton NEWS, sans aucune erreur visible). Le runtime accepte la forme
+// callable(pluginName, route) — c'est celle qu'utilisent les plugins à jour
+// (ex. Extendium) — mais les types du SDK ne la déclarent pas encore.
+const PLUGIN_NAME = 'game-news'; // = "name" dans plugin.json
+const pluginCallable = callable as unknown as <Params extends unknown[], Return>(
+  pluginName: string,
+  route: string,
+) => (...params: Params) => Promise<Return>;
+
+const fetchBackendRaw = pluginCallable<[{ path: string }], string>(PLUGIN_NAME, 'fetch_backend');
+const getSteamIdRaw = pluginCallable<[], string>(PLUGIN_NAME, 'get_steam_id');
+const relayLogRaw = pluginCallable<[{ msg: string }], string>(PLUGIN_NAME, 'relay_log');
+const getPairSecretRaw = pluginCallable<[], string>(PLUGIN_NAME, 'get_pair_secret');
 
 // Per-install pairing secret (privacy). The Lua backend generates/persists it and
 // adds it as the X-GN-Secret header on every fetch_backend call (so the plugin's
@@ -403,7 +415,7 @@ function GameNewsPanel() {
         label="Backend connectivity"
         description={
           backend.status === 'loading'
-            ? 'Pinging gamenews.up.railway.app via Lua proxy …'
+            ? 'Pinging gamenews.duckdns.org via Lua proxy …'
             : backend.status === 'error'
               ? `Unreachable — ${backend.error}`
               : `latest=${backend.data.latestVersion ?? '?'}  min=${backend.data.minSupportedVersion ?? '?'}`
@@ -467,7 +479,7 @@ const PluginIcon = IconsModule?.Settings ? <IconsModule.Settings /> : <></>;
 
 const NEWS_BUTTON_ID = 'game-news-nav-button';
 const MAIN_WINDOW_NAME = 'SP Desktop_uid0';
-const FEED_ORIGIN = 'https://gamenews.up.railway.app';
+const FEED_ORIGIN = 'https://gamenews.duckdns.org';
 const FEED_URL_BASE = FEED_ORIGIN + '/feed/';
 // Internal SteamUI route owned by the plugin. The feed renders here, full-page,
 // as a route in Steam's own React router — NOT in MainWindowBrowserManager's
@@ -624,7 +636,7 @@ function openFeed(steamId: string): void {
 // NATIVE web browser via the router, exactly like clicking a link in the client
 // — it lands in the matching native tab (Communauté for community URLs) instead
 // of loading inside our feed iframe ("Steam in Steam"). Unlike the feed itself
-// (an external railway.app page that hangs the history callback), these are
+// (an external backend page that hangs the history callback), these are
 // genuine Steam web pages, so native navigation behaves normally. Called when
 // the feed iframe postMessages a click up to us. Falls back to an external open.
 function openArticleNative(url: string): void {
